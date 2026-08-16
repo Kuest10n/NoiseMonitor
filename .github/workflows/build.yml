@@ -1,0 +1,35 @@
+name: Build
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 编译 (build.cmd)
+        shell: cmd
+        run: build.cmd < nul
+
+      - name: 自测 (--selftest)
+        shell: pwsh
+        run: |
+          Start-Process -FilePath (Resolve-Path .\dist\NoiseMonitor.exe) -ArgumentList '--selftest' -Wait -PassThru
+          Get-Content (Join-Path $env:TEMP 'nm_selftest\selftest_result.txt')
+
+      - name: 录音管线测试 (--recorder-test)
+        shell: pwsh
+        run: |
+          Start-Process -FilePath (Resolve-Path .\dist\NoiseMonitor.exe) -ArgumentList '--recorder-test' -Wait -PassThru
+          Get-Content (Join-Path $env:TEMP 'nm_rectest\rectest_result.txt')
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: NoiseMonitor-windows
+          path: dist/NoiseMonitor.exe
