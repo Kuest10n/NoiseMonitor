@@ -1,0 +1,19 @@
+# 编译产物
+dist/
+
+# 运行时数据与配置（含录音，注意隐私，勿提交）
+data/
+config.ini
+
+# 临时文件
+*.tmp
+*.log
+
+# 测试残留
+qc
+query
+stop
+
+# Windows 系统文件
+Thumbs.db
+Desktop.ini
